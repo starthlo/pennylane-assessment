@@ -1,0 +1,18 @@
+{
+  "name": "app",
+  "private": true,
+  "scripts": {
+    "build": "esbuild app/javascript/application.jsx --bundle --sourcemap --format=esm --jsx=automatic --minify --define:process.env.NODE_ENV=\\\"production\\\" --outdir=app/assets/builds --public-path=/assets",
+    "build:dev": "esbuild app/javascript/application.jsx --bundle --sourcemap --format=esm --jsx=automatic --outdir=app/assets/builds --public-path=/assets"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
