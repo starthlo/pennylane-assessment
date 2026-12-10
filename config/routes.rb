@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # The React app; it reads and writes the search in the URL query string.
+  root "recipes#index"
+
   namespace :api do
     resources :recipes, only: :index
     resources :ingredients, only: :index
