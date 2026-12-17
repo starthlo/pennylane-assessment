@@ -1,5 +1,18 @@
 require "test_helper"
 
+# After each test, Capybara clears the browser's cookies and localStorage for
+# origin "*", which recent Chrome and Edge reject as an invalid URL. Name the
+# test server's origin instead, so remembered ingredients don't leak into the
+# next test.
+module ClearStorageForTestServer
+  def execute_cdp(command, params = {})
+    params = params.merge(origin: Capybara.current_session.server.base_url) if command == "Storage.clearDataForOrigin"
+    super(command, params)
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ClearStorageForTestServer)
+Capybara::Selenium::Driver::EdgeDriver.prepend(ClearStorageForTestServer)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Find controls by their accessible name, e.g. the chips' "Remove eggs".
   Capybara.enable_aria_label = true
@@ -7,15 +20,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Headless Chrome by default (CI). SYSTEM_TEST_BROWSER=edge runs the same
   # tests with Edge, for machines without Chrome.
   if ENV["SYSTEM_TEST_BROWSER"] == "edge"
-    # Capybara resets Edge with a CDP call recent Edge versions reject
-    # (origins: "*"). The app's only client-side state is a cookie.
-    module EdgeResetWorkaround
-      def execute_cdp(command, *args, **params)
-        command == "Storage.clearDataForOrigin" ? browser.manage.delete_all_cookies : super
-      end
-    end
-    Capybara::Selenium::Driver::EdgeDriver.prepend(EdgeResetWorkaround)
-
     Capybara.register_driver(:headless_edge) do |app|
       options = Selenium::WebDriver::Edge::Options.new(args: %w[--headless=new --disable-gpu --no-sandbox --window-size=1200,900])
       Capybara::Selenium::Driver.new(app, browser: :edge, options:)
